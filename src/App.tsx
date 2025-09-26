@@ -5,7 +5,7 @@ import UserForm from './componentes/usuario/UsuarioCreate';
 import LoginForm from './componentes/usuario/Login';
 import ProjectsList from './componentes/Proyectos/ProjectList';
 import InversionForm from './componentes/inversion/Inversion';
-import Index from './index'; 
+import Index from './Index'; 
 
 function App() {
   return (

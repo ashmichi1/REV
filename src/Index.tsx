@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import './index.css';
+import './index.css'
+
 
 type RenewableEnergy = {
   key: string;
@@ -78,7 +79,6 @@ function Index() {
           />
         </div>
         <div className="menu">
-          <Link to="/">Inicio</Link>
           <Link to="/usuarios/crear">Registrarse</Link>
           <Link to="/login">Iniciar sesión</Link>
         </div>

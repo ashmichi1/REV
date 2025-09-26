@@ -1,6 +1,5 @@
-
 import React, { useState } from 'react';
-
+import { useNavigate } from 'react-router-dom'; 
 
 interface FormData {
   username: string;
@@ -28,6 +27,8 @@ export default function UserForm() {
   const [loading, setLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState<FormErrors>({});
 
+  const navigate = useNavigate();
+
   const userTypes: UserType[] = [
     { value: 1, label: 'EMPRENDEDOR' },
     { value: 2, label: 'EMPRENDEDOR PREMIUM' },
@@ -41,8 +42,7 @@ export default function UserForm() {
       ...prev,
       [name]: value
     }));
-    
-    // Limpiar error del campo cuando el usuario empiece a escribir
+
     if (errors[name as keyof FormErrors]) {
       setErrors(prev => ({
         ...prev,
@@ -75,9 +75,7 @@ export default function UserForm() {
   };
 
   const handleSubmit = async (): Promise<void> => {
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setLoading(true);
 
@@ -96,18 +94,14 @@ export default function UserForm() {
 
       if (response.ok) {
         alert('Usuario creado con éxito!');
-        // Limpiar formulario después del éxito
-        setFormData({
-          username: '',
-          password: '',
-          tipo_id: ''
-        });
+        setFormData({ username: '', password: '', tipo_id: '' });
         setErrors({});
+        navigate('/login');
       } else {
         const errorData: any = await response.json();
         alert(`Error al crear usuario: ${errorData.message || 'Error desconocido'}`);
       }
-    } catch (error: unknown) {
+    } catch (error) {
       console.error('Error al crear usuario:', error);
       alert('Error de conexión. Por favor, intenta nuevamente.');
     } finally {
@@ -116,15 +110,16 @@ export default function UserForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-8">
+    <div className="min-h-screen bg-gradient-to-br from-[#4498fa] via-[#f589f0] to-[#47b3a3] flex items-center justify-center p-4">
+      <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl w-full max-w-md p-8 border border-[#4498fa]/30">
+        
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Crear Usuario</h1>
+          <h1 className="text-4xl font-extrabold text-[#4498fa] mb-2">Crear Usuario</h1>
           <p className="text-gray-600">Completa los datos para registrar un nuevo usuario</p>
         </div>
 
         <div className="space-y-6">
-          {/* Campo Username */}
+          {/* Username */}
           <div>
             <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
               Nombre de Usuario
@@ -135,17 +130,15 @@ export default function UserForm() {
               name="username"
               value={formData.username}
               onChange={handleInputChange}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-[#4498fa] focus:border-transparent transition-colors ${
                 errors.username ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Ingresa el nombre de usuario"
             />
-            {errors.username && (
-              <p className="mt-1 text-sm text-red-600">{errors.username}</p>
-            )}
+            {errors.username && <p className="mt-1 text-sm text-red-600">{errors.username}</p>}
           </div>
 
-          {/* Campo Password */}
+          {/* Password */}
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
               Contraseña
@@ -156,24 +149,22 @@ export default function UserForm() {
               name="password"
               value={formData.password}
               onChange={handleInputChange}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-[#4498fa] focus:border-transparent transition-colors ${
                 errors.password ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Ingresa la contraseña"
             />
-            {errors.password && (
-              <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-            )}
+            {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}
           </div>
 
-          {/* Campo Tipo de Usuario */}
+          {/* Tipo Usuario */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">
               Tipo de Usuario
             </label>
             <div className="space-y-3">
               {userTypes.map(type => (
-                <div key={type.value} className="flex items-center">
+                <div key={type.value} className="flex items-center p-2 rounded-lg hover:bg-[#4498fa]/10 transition-colors">
                   <input
                     type="radio"
                     id={`tipo-${type.value}`}
@@ -181,7 +172,7 @@ export default function UserForm() {
                     value={type.value}
                     checked={formData.tipo_id === type.value.toString()}
                     onChange={handleInputChange}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="h-4 w-4 text-[#47b3a3] focus:ring-[#4498fa] border-gray-300"
                   />
                   <label htmlFor={`tipo-${type.value}`} className="ml-3 text-sm text-gray-700 cursor-pointer">
                     {type.label}
@@ -189,9 +180,7 @@ export default function UserForm() {
                 </div>
               ))}
             </div>
-            {errors.tipo_id && (
-              <p className="mt-2 text-sm text-red-600">{errors.tipo_id}</p>
-            )}
+            {errors.tipo_id && <p className="mt-2 text-sm text-red-600">{errors.tipo_id}</p>}
           </div>
 
           {/* Botón Submit */}
@@ -202,7 +191,7 @@ export default function UserForm() {
             className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-colors ${
               loading
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2'
+                : 'bg-[#4498fa] hover:bg-[#f589f0] focus:ring-2 focus:ring-[#47b3a3] focus:ring-offset-2'
             }`}
           >
             {loading ? (
@@ -215,8 +204,6 @@ export default function UserForm() {
             )}
           </button>
         </div>
-
-        
       </div>
     </div>
   );

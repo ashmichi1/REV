@@ -5,10 +5,7 @@ html, body, #root {
   flex-direction: column;
   font-family: 'Montserrat', sans-serif;
   scroll-behavior: smooth;
-}
-
-body {
-  background-image: url('/public/ilustracion.gif');
+   background-image: url('/ilustracion.gif');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

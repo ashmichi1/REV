@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'; // ✅ Importar hook de navegación
 
 interface FormData {
   cantidad: string;
@@ -20,12 +21,10 @@ export default function InversionForm() {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState<FormErrors>({});
+  const navigate = useNavigate(); // ✅ Hook de navegación
 
   useEffect(() => {
-    // Obtener usuario_id del localStorage
     const usuarioIdStorage = localStorage.getItem('usuario_id');
-    
-    // Obtener proyecto_id del localStorage (asumiendo que se guarda al hacer clic en "Invertir")
     const proyectoIdStorage = localStorage.getItem('proyecto_id');
 
     setFormData(prev => ({
@@ -37,8 +36,7 @@ export default function InversionForm() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
-    
-    // Solo permitir números y punto decimal para cantidad
+
     if (name === 'cantidad') {
       const regex = /^\d*\.?\d*$/;
       if (!regex.test(value)) return;
@@ -48,8 +46,7 @@ export default function InversionForm() {
       ...prev,
       [name]: value
     }));
-    
-    // Limpiar error del campo cuando el usuario empiece a escribir
+
     if (errors[name as keyof FormErrors]) {
       setErrors(prev => ({
         ...prev,
@@ -85,9 +82,7 @@ export default function InversionForm() {
   };
 
   const handleSubmit = async (): Promise<void> => {
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setLoading(true);
 
@@ -105,19 +100,11 @@ export default function InversionForm() {
       });
 
       if (response.ok) {
-        const data = await response.json();
+        await response.json();
         alert('¡Inversión realizada con éxito!');
-        
-        // Opcional: Redirigir o limpiar formulario
-        setFormData(prev => ({
-          ...prev,
-          cantidad: ''
-        }));
-        setErrors({});
-        
-        // Redirigir a lista de proyectos o dashboard
-        // window.location.href = '/proyectos';
-        
+
+        // ✅ Redirigir a la lista de proyectos
+        navigate('/proyectos/lista');
       } else {
         const errorData: any = await response.json();
         alert(`Error al realizar inversión: ${errorData.message || 'Error desconocido'}`);
@@ -151,19 +138,15 @@ export default function InversionForm() {
     return colors[tipo] || 'bg-gray-100 text-gray-800';
   };
 
-
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#4498fa] via-[#f589f0] to-[#47b3a3] flex items-center justify-center p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-8">
-        {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">💰 Realizar Inversión</h1>
+          <h1 className="text-3xl font-bold text-[#4498fa] mb-2">💰 Realizar Inversión</h1>
           <p className="text-gray-600">Invierte en proyectos de energía renovable</p>
         </div>
 
         <div className="space-y-6">
-          {/* Campo Cantidad */}
           <div>
             <label htmlFor="cantidad" className="block text-sm font-medium text-gray-700 mb-2">
               Cantidad a Invertir
@@ -176,7 +159,7 @@ export default function InversionForm() {
                 name="cantidad"
                 value={formData.cantidad}
                 onChange={handleInputChange}
-                className={`w-full pl-8 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors text-lg ${
+                className={`w-full pl-8 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-[#4498fa] focus:border-transparent transition-colors text-lg ${
                   errors.cantidad ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="0"
@@ -192,10 +175,9 @@ export default function InversionForm() {
             )}
           </div>
 
-          {/* Información adicional */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <h4 className="font-medium text-blue-800 mb-2">ℹ️ Información importante:</h4>
-            <ul className="text-sm text-blue-700 space-y-1">
+          <div className="bg-[#f589f0]/10 border border-[#f589f0]/50 rounded-lg p-4">
+            <h4 className="font-medium text-[#f589f0] mb-2">ℹ️ Información importante:</h4>
+            <ul className="text-sm text-[#b85bb0] space-y-1">
               <li>• Inversión mínima: $1,000 COP</li>
               <li>• Tu inversión será procesada inmediatamente</li>
               <li>• Recibirás confirmación por email</li>
@@ -204,7 +186,6 @@ export default function InversionForm() {
             </ul>
           </div>
 
-          {/* Mostrar errores generales */}
           {errors.usuario_id && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
               <p className="text-red-600 text-sm">{errors.usuario_id}</p>
@@ -217,16 +198,15 @@ export default function InversionForm() {
             </div>
           )}
 
-          {/* Botones */}
           <div className="flex gap-4 pt-4">
             <button
               type="button"
-              onClick={() => window.location.href = '/proyectos'}
+              onClick={() => navigate('/proyectos')}
               className="flex-1 py-3 px-4 rounded-lg font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 transition-colors"
             >
               Cancelar
             </button>
-            
+
             <button
               type="button"
               onClick={handleSubmit}
@@ -234,7 +214,7 @@ export default function InversionForm() {
               className={`flex-1 py-3 px-4 rounded-lg font-medium text-white transition-colors ${
                 loading
                   ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-purple-600 hover:bg-purple-700 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2'
+                  : 'bg-[#47b3a3] hover:bg-[#3ca194] focus:ring-2 focus:ring-[#47b3a3] focus:ring-offset-2'
               }`}
             >
               {loading ? (
